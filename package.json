@@ -1,0 +1,14 @@
+{
+  "name": "opalwake",
+  "private": true,
+  "version": "0.3.1",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node preview.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

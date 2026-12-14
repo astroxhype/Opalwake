@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opalwake · Refractive controls for the web</title>
+<link rel="stylesheet" href="opalwake.css">
+<script defer src="opalwake.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f6f8;color:#172136;font:16px/1.45 system-ui,sans-serif}
+  main{width:min(1050px,94vw);margin:clamp(22px,5vw,72px) auto}
+  header,.row,.top,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header{flex-wrap:wrap}
+  .brand{width:196px;height:auto;border-radius:10px}
+  #mode{font-size:13px;color:#385569;background:#e2eaf0;border-radius:42px;padding:6px 14px}
+  h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.065em;margin:22px 0 0;line-height:1.12}
+  p{margin:9px 0 24px;color:#52647b}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:16px}
+  .stage,aside{border-radius:30px;overflow:hidden;box-shadow:0 5px 24px #16223108}
+  .stage{height:462px;display:grid;align-content:space-between;justify-items:center;position:relative;background:#f7bf98;color:#12223e;padding:30px 0 22px}
+  .top{width:90%;font-weight:600;font-size:18px;letter-spacing:-.02em}
+  .tools{display:flex;gap:12px}
+  .tools button.lg-press{width:52px;height:52px;padding:0;font-size:25px}
+  button span{display:inline-block}
+  #actions{font-weight:600;--glass-width:350px;color:#fff;text-shadow:0 1px 4px #07102399}
+  #actions button{text-shadow:inherit}
+  #actions button:not(:last-child){font-size:24px}
+  nav{width:min(80%,340px);font-size:11px;font-weight:600}
+  aside{padding:24px;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
+  h2{font-size:21px;letter-spacing:-.035em;margin:0}
+  .row{font-weight:550;font-size:15px}
+  .row output{font-size:14px;color:#536a83;font-variant-numeric:tabular-nums}
+  .slider{margin:0 -12px}
+  .spectrum{border-radius:15px;overflow:hidden;margin-top:10px}
+  aside p{font-size:14px;margin:0;border-top:1px solid #e8ebef;padding-top:18px;min-height:62px}
+  .setup{margin:26px 0}
+  .setup p{font-size:15px;margin:5px 0 12px}
+  pre{font:13px/1.7 ui-monospace,monospace;background:#172136;color:#b4ebef;margin:0;padding:17px;border-radius:15px;overflow:auto}
+  #copy{border:1px solid #ccd6df;border-radius:20px;background:white;padding:7px 15px;font-weight:600;cursor:pointer;color:inherit}
+  @media(max-width:760px){
+    header{font-size:14px;gap:10px}
+    .brand{width:min(44vw,164px)}
+    #mode{display:none}
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .stage{height:385px;padding-top:19px}
+    aside{gap:14px;padding:22px}
+    .slider,.spectrum{max-width:360px}
+    #actions{--glass-width:96%}
+    p{font-size:15px;margin-bottom:16px}
+  }
+</style>
+<main>
+  <header><img class="brand" src="opalwake-logo.png" width="196" height="56" alt="Opalwake"><a href="menu.html">Menus</a><a href="reflections.html">Reflections</a><span id="mode">Browser kit</span></header>
+  <h1>Refractive controls</h1>
+  <p>Hold a button and pull it toward its neighbor. Tap Edit to open the toolbar, or slide across the bottom bar.</p>
+  <div class="layout">
+    <section class="stage" data-glass-scene aria-label="Interactive landscape">
+      <canvas width="1440" height="960" data-glass-source aria-hidden="true"></canvas>
+      <div class="top">
+        <span id="sceneName" aria-live="polite">Dusk</span>
+        <div class="tools">
+          <button type="button" data-glass data-glass-contrast data-glass-group="zoom" aria-label="Zoom out"><span>−</span></button>
+          <button type="button" data-glass data-glass-contrast data-glass-group="zoom" aria-label="Zoom in"><span>+</span></button>
+        </div>
+      </div>
+      <div id="actions" data-glass="toolbar">
+        <button type="button" aria-label="Previous scene"><span>←</span></button>
+        <button type="button" aria-label="Next scene"><span>→</span></button>
+        <button type="button"><span>Edit</span></button>
+      </div>
+      <nav data-glass="tabs" data-glass-backdrop="water" aria-label="Time of day">
+        <button type="button" data-icon="◒">Dawn</button>
+        <button type="button" data-icon="☼">Noon</button>
+        <button type="button" data-icon="◓" aria-current="page">Dusk</button>
+        <button type="button" data-icon="☾">Moon</button>
+        <button type="button" data-icon="✧">Stars</button>
+      </nav>
+    </section>
+    <aside>
+      <h2>Scene controls</h2>
+      <div class="row"><span id="sunLabel">Show sun or moon</span>
+        <button type="button" data-glass="switch" role="switch" aria-labelledby="sunLabel" aria-checked="true"></button>
+      </div>
+      <div>
+        <div class="row"><label for="zoom">Zoom</label><output for="zoom" id="level">1.0×</output></div>
+        <div data-glass="slider" class="slider"><input id="zoom" type="range" value="100" min="75" max="175"></div>
+      </div>
+      <div>
+        <div class="row"><label for="hue">Sky hue</label><output for="hue" id="angle">0°</output></div>
+        <div data-glass="spectrum" class="spectrum"><input id="hue" type="range" value="0" min="-180" max="180"></div>
+      </div>
+      <p>Drag either slider past the end and let go to feel the spring return.</p>
+    </aside>
+  </div>
+  <section class="setup">
+    <div class="row"><h2>Use it on your site</h2><button id="copy" type="button">Copy HTML</button></div>
+    <p>Copy opalwake.css and opalwake.js next to your page. Add data-glass to the controls you want.</p>
+    <pre id="code">&lt;link rel="stylesheet" href="./opalwake.css"&gt;
+&lt;script defer src="./opalwake.js"&gt;&lt;/script&gt;
+&lt;button type="button" data-glass&gt;&lt;span&gt;Save&lt;/span&gt;&lt;/button&gt;</pre>
+  </section>
+</main>
+<canvas hidden id="water" width="1179" height="600"></canvas>
+<script>
+  const $=selector=>document.querySelector(selector);
+  const stage=$('.stage'), art=$('[data-glass-source]'), water=$('#water');
+  const c=art.getContext('2d'), zoom=$('#zoom'), hue=$('#hue');
+  const tabs=$('nav'), toggle=$('[role=switch]');
+  let page=2;
+  const palettes=[
+    ['#85a9d9','#ffd7c9','#ffd9bf','#b9959d','#795f85','#b290ac','#473e6b'],
+    ['#64bafa','#c0e8fa','#fff0c2','#72aea9','#367589','#41afc6','#16587d'],
+    ['#80a9ed','#ffc0a1','#ffe2a1','#bc7a89','#725083','#ce8290','#1d426b'],
+    ['#141947','#825593','#ff9d85','#75517f','#473665','#754670','#0e2148'],
+    ['#080f29','#243f71','#ab9be4','#394474','#252555','#354783','#080e24']
+  ];
+  function draw(){
+    const [sky,haze,horizon,far,near,sea,deep]=palettes[page];
+    let seed=338;
+    const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
+    const grad=(y,end,...colors)=>{
+      const g=c.createLinearGradient(0,y,0,end);
+      colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+      c.fillStyle=g;
+    };
+    c.save();
+    grad(0,515,sky,haze,horizon);
+    c.fillRect(0,0,1440,960);
+    if(page>2){
+      c.fillStyle='#fff9';
+      for(let i=0;i<175;i++) c.fillRect(1440*rnd(),380*rnd(),2,2);
+    }
+    c.translate(720,515);
+    c.scale(zoom.value/100,zoom.value/100);
+    c.translate(-720,-515);
+    if(toggle.ariaChecked==='true'){
+      c.shadowColor='#fff0b0';c.shadowBlur=70;
+      c.fillStyle='#fff8d1';
+      c.beginPath();c.arc(824,[400,244,363,312,251][page],91,0,2*Math.PI);c.fill();
+      c.shadowBlur=0;
+    }
+    for(let i=0;i<3;i++){
+      c.fillStyle=[far,near,deep][i];
+      c.beginPath();c.moveTo(-400,524);
+      for(let x=-400;x<1900;x+=4) {
+        const y=467+i*30-(.23+i*.07)*Math.abs(x-725)+52*Math.sin(x/137+i*3)+19*Math.cos(x/54-i)+6*Math.sin(x/9)+rnd()*6;
+        c.lineTo(x,y);
+      }
+      c.lineTo(1900,524);c.fill();
+    }
+    c.restore();
+    grad(515,960,sea,deep,deep);
+    c.fillRect(0,515,1440,445);
+    for(let i=0;i<2200;i++){
+      const x=rnd()*1440,y=515+rnd()*445;
+      c.fillStyle=Math.abs(x-815)<rnd()*(y-300)*.43 && toggle.ariaChecked==='true'?'#ffefb459':i%2?'#e0f0ff25':'#11132d26';
+      c.fillRect(x,y,rnd()*78,1+rnd()*3);
+    }
+    if(hue.valueAsNumber){
+      c.filter=`hue-rotate(${hue.value}deg)`;
+      c.drawImage(art,0,0);
+      c.filter='none';
+    }
+    $('#sceneName').textContent=tabs.querySelectorAll('button')[page].textContent;
+    $('.top').style.color=page>2?'white':'#12223e';
+    $('#level').value=(zoom.value/100).toFixed(2)+'×';
+    $('#angle').value=hue.value+'°';
+    window.Opalwake?.renderer(stage)?.invalidateBackground();
+    water.getContext('2d').drawImage(art,130,530,1179,430,0,0,1179,600);
+    tabs.dispatchEvent(new Event('glassrefresh'));
+  }
+  draw();
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('#mode').textContent=Opalwake.renderer(stage)?'WebGL 2':'CSS fallback';
+  });
+  tabs.addEventListener('glasschange',e=>{page=e.detail.value;draw()});
+  toggle.addEventListener('glasschange',draw);
+  $('#actions').addEventListener('glasschange',e=>$('#actions button:last-child span').textContent=e.detail.value?'Done':'Edit');
+  for (const input of [hue,zoom]) input.addEventListener('input',draw);
+  document.querySelectorAll('.tools button').forEach((button,i)=>button.onclick=()=>{
+    zoom.value=zoom.valueAsNumber+(i?10:-10);
+    zoom.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  document.querySelectorAll('#actions button').forEach((button,i)=>{
+    if(i<2) button.onclick=()=>tabs.querySelectorAll('button')[(page+(i?1:4))%5].click();
+  });
+  $('#copy').onclick=async e=>{
+    try {
+      await navigator.clipboard.writeText($('#code').textContent);
+      $('#copy').textContent='Copied';
+    } catch {
+      const range=document.createRange();
+      range.selectNodeContents($('#code'));
+      getSelection().removeAllRanges();getSelection().addRange(range);
+      $('#copy').textContent='HTML selected';
+    }
+  };
+</script>
+</html>

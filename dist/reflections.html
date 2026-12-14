@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opalwake · Nearby reflections</title>
+<link rel="stylesheet" href="opalwake.css">
+<script defer src="opalwake.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{background:#101014;color:#f8f8fa;font:16px/1.45 system-ui,sans-serif;margin:0}
+  main{width:min(92vw,550px);margin:clamp(20px,5vh,65px) auto}
+  header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  a{color:#b8d1ff;text-decoration:none}
+  header{font-size:13px;letter-spacing:.04em}
+  h1{margin:24px 0 6px;font-size:clamp(30px,6vw,43px);line-height:1.1;letter-spacing:-.055em}
+  p{color:#b7b7c1;margin:10px 0 20px;font-size:15px}
+  .frame{container-type:inline-size;background:black;border-radius:26px;overflow:hidden}
+  #scene{position:relative;width:100%;height:81cqw;overflow:hidden;background:#000;color:#fff}
+  #rail{display:flex;gap:5.5cqw;position:absolute;left:15cqw;bottom:32.8cqw;width:100%;height:42cqw;touch-action:pan-y;cursor:grab}
+  #rail:active{cursor:grabbing}
+  .card{width:70%;flex-shrink:0;position:relative;overflow:hidden;border-radius:10cqw;background:#15151a}
+  .card canvas{position:absolute;width:100%;height:100%}
+  .card strong{position:absolute;left:6cqw;top:5cqw;font-size:5cqw;letter-spacing:-.05em;color:white;text-shadow:0 2px 8px #1116}
+  #dots{display:flex;position:absolute;top:52.3cqw;width:100%;justify-content:center;gap:2.65cqw}
+  #dots button{appearance:none;border:0;padding:0;width:2.15cqw;height:2.15cqw;border-radius:50%;background:#59595c;cursor:pointer}
+  #dots button[aria-current]{background:white}
+  #scene .control{position:absolute;top:59.95cqw;left:26.78cqw;width:46.44cqw;height:13.35cqw;min-height:0;padding:0;font:600 4.82cqw/1 system-ui;letter-spacing:-.035em}
+  #scene .next{left:78cqw;width:13.35cqw;font:400 9cqw/1 system-ui}
+  #scene .opalwake-css-layer{
+    background:radial-gradient(ellipse 49% 9% at 50% 0,#fff2,transparent),
+      linear-gradient(#262626,#191919 10%,#161616 42%,#151515 87%,#1c1c1c);
+    box-shadow:inset 0 1px 1px #fff3,inset 0 -1px 1px #fff2,inset 0 0 1px #fff1;
+  }
+  #scene .opalwake-css-layer::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    background:linear-gradient(90deg,transparent 13%,#ffffff65,transparent 87%) top/100% 1px no-repeat;
+  }
+  .row{margin:18px 0}
+  input[type=range]{width:60%;accent-color:#d1dfff}
+  input[type=checkbox]{width:18px;height:18px;accent-color:#d1dfff}
+  button.action{color:inherit;border:1px solid #fff3;background:#25252c;border-radius:40px;padding:10px 17px;font:inherit;cursor:pointer}
+  label{display:flex;align-items:center;gap:7px}
+  small{color:#9999aa}
+</style>
+<main>
+  <header><a href="index.html">← OPALWAKE</a><span>OPTICS / 01</span></header>
+  <h1>Nearby reflections</h1>
+  <p>Swipe the cards and watch the top edges of both buttons. The background stays black.</p>
+  <div class="frame">
+    <div id="scene" data-glass-reflections>
+      <div id="rail"></div>
+      <div id="dots" aria-label="Palettes"></div>
+      <button type="button" class="control" data-glass><span>Customize</span></button>
+      <button type="button" class="control next" data-glass aria-label="Next palette"><span>+</span></button>
+    </div>
+  </div>
+  <div class="row"><label for="position">Card position</label><input id="position" type="range" step=".001" min="0" max="4" value="1"></div>
+  <div class="row"><button type="button" id="play" class="action">Play</button><label><input type="checkbox" id="reflect" checked> Reflections</label></div>
+  <div class="row" id="custom" hidden><label for="color">Card color</label><input type="color" id="color" value="#ff7228"></div>
+  <small>Hold and pull either button to stretch it. Tap Customize to change the card color.</small>
+</main>
+<script>
+  const $=s=>document.querySelector(s);
+  const palettes=[
+    ['Midnight','#193f72','#030411','#050516','#050515'],
+    ['Ember','#ff3c06','#ff670c','#ffcf5b','#fffdf2'],
+    ['Canopy','#476115','#111318','#18191b','#c8fc12'],
+    ['Lagoon','#0e4860','#22f6f6','#0067e4','#0c2756'],
+    ['Iris','#713084','#3808f5','#d841ff','#ff9ac8']
+  ];
+  const slider=$('#position'),rail=$('#rail'),dots=$('#dots'),custom=$('#custom');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let position=1,raf,drag;
+  function paint(canvas,palette){
+    const c=canvas.getContext('2d');
+    const gradient=c.createLinearGradient(0,0,700,0);
+    gradient.addColorStop(0,palette[2]);
+    gradient.addColorStop(.36,palette[3]);
+    gradient.addColorStop(.7,palette[4]);
+    c.fillStyle=gradient;c.fillRect(0,0,700,420);
+    const glow=c.createRadialGradient(90,35,10,150,0,420);
+    glow.addColorStop(0,palette[1]);glow.addColorStop(1,palette[1]+'00');
+    c.fillStyle=glow;c.fillRect(0,0,700,420);
+    c.strokeStyle='#ffffff30';c.lineWidth=2;
+    for(let i=0;i<23;i++){
+      c.beginPath();c.moveTo(100+i*20,460);
+      c.bezierCurveTo(580,110,250+i*16,60,550+i*15,-10);c.stroke();
+    }
+  }
+  palettes.forEach((palette,i)=>{
+    const card=document.createElement('div'),label=document.createElement('strong');
+    const canvas=document.createElement('canvas');
+    canvas.width=700;canvas.height=420;canvas.dataset.glassCast='';
+    paint(canvas,palette);
+    label.textContent=palette[0];
+    card.className='card';card.append(canvas,label);rail.append(card);
+    const dot=document.createElement('button');
+    dot.ariaLabel=palette[0];dot.onclick=()=>{stop();show(i)};
+    dots.append(dot);
+  });
+  function show(value){
+    position=Math.max(0,Math.min(4,value));slider.value=position;
+    rail.style.transform=`translateX(${-position*75.5}%)`;
+    [...dots.children].forEach((dot,i)=>dot.toggleAttribute('aria-current',i===Math.round(position)));
+  }
+  function stop(){
+    cancelAnimationFrame(raf);raf=0;$('#play').textContent='Play';
+  }
+  $('#play').onclick=()=>{
+    if(raf){stop();return}
+    const start=performance.now(),phase=Math.acos(1-position/2);
+    function play(now){
+      const t=(now-start)/2200+phase;
+      const n=2-2*Math.cos(t);
+      show(reduce.matches?Math.round(n):n);
+      raf=requestAnimationFrame(play);
+    }
+    $('#play').textContent='Pause';raf=requestAnimationFrame(play);
+  };
+  rail.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    stop();rail.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,start:position};
+  };
+  rail.onpointermove=e=>{
+    if(e.pointerId===drag?.id)show(drag.start+(drag.x-e.clientX)/(.755*rail.clientWidth));
+  };
+  rail.onlostpointercapture=()=>{drag=null;show(Math.round(position))};
+  slider.oninput=()=>{stop();show(slider.valueAsNumber)};
+  $('#reflect').onchange=e=>{
+    for(const c of rail.querySelectorAll('canvas')) c.toggleAttribute('data-glass-cast',e.target.checked);
+  };
+  $('.next').onclick=()=>{stop();show((Math.round(position)+1)%5)};
+  $('.control').onclick=()=>{
+    stop();custom.hidden=!custom.hidden;
+    $('#color').value=palettes[Math.round(position)][2];
+  };
+  $('#color').oninput=e=>{
+    const el=rail.children[Math.round(position)].firstChild;
+    const c=el.getContext('2d');c.fillStyle=e.target.value;c.fillRect(0,0,700,420);
+    el.dispatchEvent(new Event('glassrefresh'));
+  };
+  show(1);
+</script>
+<style>.row[hidden]{display:none}</style>
+</html>

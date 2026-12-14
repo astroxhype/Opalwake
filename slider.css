@@ -1,0 +1,4 @@
+.glass-range { position:relative; cursor:ew-resize; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.glass-range canvas { display:block; width:100%; height:auto; pointer-events:none; }
+.glass-range input[type=range] { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; pointer-events:none; }
+.glass-range:has(:focus-visible) { outline:3px solid #007aff; outline-offset:3px; }

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opalwake · Nested toolbars</title>
+<link rel="stylesheet" href="opalwake.css">
+<script defer src="opalwake.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#101014;color:white;font:16px/1.4 system-ui,sans-serif}
+  main{width:min(92%,880px);margin:8vh auto;display:grid;grid-template-columns:1fr 393px;gap:7%;align-items:center}
+  a{color:#bdceff;text-decoration:none;letter-spacing:.04em;font-size:13px}
+  h1{font-size:clamp(34px,5vw,54px);line-height:1.06;letter-spacing:-.055em;margin:26px 0 16px}
+  p{color:#b8b8c3;margin:12px 0 22px}
+  strong{color:#eeeef5}
+  #viewer{position:relative;width:100%;height:592px;border-radius:34px;background:black;box-shadow:0 0 0 1px #fff1}
+  header{position:absolute;top:22px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+  .round,.stamp{border:0;background:#1d1d1f;box-shadow:inset 0 1px 1px #fff2,inset 0 -1px 1px #fff2;color:white;display:grid;place-content:center;text-align:center;border-radius:60px}
+  .round{height:44px;width:44px;cursor:pointer}
+  .stamp{height:54px;width:160px;line-height:1.12;font-weight:600;letter-spacing:-.025em}
+  time{font-size:13px;font-weight:400}
+  svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  [data-glass=menu] > button{width:44px}
+  [data-glass-menu] button[value=details]{margin-top:3px}
+  #art{position:absolute;width:100%;height:auto;top:322px;left:0}
+  footer{position:absolute;bottom:16px;inset-inline:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #caption{font-size:14px;text-align:center;max-width:61%;overflow-wrap:anywhere}
+  #caption span{display:block;color:#aaaab4;font-size:12px}
+  #status{font-size:14px;color:#bad5ff;min-height:22px}
+  #pacing{height:20px;font-size:12px;color:#afb3be;font-variant-numeric:tabular-nums}
+  dialog{color:white;background:#252529;border:1px solid #fff2;border-radius:24px;width:min(320px,90vw)}
+  dialog::backdrop{background:#0009}
+  dialog input,dialog button{border-radius:14px;padding:10px;border:0;font:inherit;margin-top:12px}
+  dialog input{display:block;width:100%}
+  dialog button{cursor:pointer}
+  @media(max-width:780px){
+    main{display:flex;flex-direction:column;width:min(100%,393px);margin:18px auto 0;gap:12px}
+    section{padding:0 18px;width:100%}
+    h1{margin:10px 0 5px;font-size:32px}
+    p{margin:4px 0;font-size:14px}
+    #viewer{height:570px}
+  }
+</style>
+<main>
+  <section>
+    <a href="index.html">← OPALWAKE</a>
+    <h1>Nested toolbars</h1>
+    <p>Hold <strong>•••</strong> and slide to <strong>Add To</strong> or <strong>Adjust Info</strong>. Pause there to open the next layer, then slide again and release.</p>
+    <p>Or tap each row. Tap the title to go back.</p>
+    <div id="status" role="status"></div>
+    <div id="pacing" title="Browser animation callbacks, not a display frame counter"></div>
+  </section>
+  <div id="viewer">
+    <canvas id="art" width="1179" height="597" aria-label="Abstract folded ribbon"></canvas>
+    <header>
+      <a class="round" href="index.html" aria-label="Back to starter"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></a>
+      <div class="stamp">Today<time>8:54</time></div>
+      <div data-glass="menu" data-glass-menu-source="art" data-glass-menu-preload>
+        <button type="button" aria-label="More actions" aria-controls="more">
+          <svg viewBox="0 0 24 24" fill="white"><path stroke-width="4" d="M4 12h.1M12 12h.1M20 12h.1"/></svg>
+        </button>
+        <div id="more" data-glass-menu aria-label="Photo actions" hidden>
+          <div data-glass-tools>
+            <button type="button" value="copy"><svg viewBox="0 0 24 24"><path d="M9 14H6V2h8l5 5v7h-2M14 2v5h5"/><path fill="white" stroke="black" stroke-width="1" d="M2 7h8l6 6v10H2zM10 7v6h6"/></svg>Copy</button>
+            <button type="button" value="duplicate"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="14" height="14" rx="3" fill="white"/><rect x="7" y="7" width="15" height="15" rx="3" fill="white" stroke="#29292c"/><path stroke="#29292c" d="M14.5 11v7M11 14.5h7"/></svg>Duplicate</button>
+            <button type="button" value="hide"><svg viewBox="0 0 24 24"><path d="M2 3l19 18M3 8l-2 4q5 8 14 6M8 6q9-3 15 6l-3 4M15 12a3 3 0 0 0-3-3"/></svg><span>Hide</span></button>
+          </div>
+          <hr>
+          <button type="button" value="play"><svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="2"/><path fill="white" d="m10 9 5 3-5 3z"/></svg><span>Start Slideshow</span></button>
+          <hr>
+          <button type="button" aria-controls="add"><svg viewBox="0 0 24 24"><use href="#photos"/></svg>Add To</button>
+          <button type="button" aria-controls="adjust"><svg viewBox="0 0 24 24"><use href="#info"/></svg>Adjust Info</button>
+          <hr>
+          <button type="button" value="details"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 13c6-10 11 7 18-2"/></svg>View Details</button>
+        </div>
+        <div id="add" data-glass-menu aria-label="Add To" hidden>
+          <button type="button" data-glass-back><svg viewBox="0 0 24 24"><use href="#photos"/></svg>Add To</button>
+          <hr>
+          <button type="button" value="album"><svg viewBox="0 0 24 24"><use href="#folder"/></svg>Album</button>
+          <hr>
+          <button type="button" value="new"><svg viewBox="0 0 24 24"><use href="#folder"/></svg>New Album</button>
+        </div>
+        <div id="adjust" data-glass-menu aria-label="Adjust Info" hidden>
+          <button type="button" data-glass-back><svg viewBox="0 0 24 24"><use href="#info"/></svg>Adjust Info</button>
+          <hr>
+          <button type="button" value="date"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="17" height="16" rx="3"/><path d="M2 9h17M7 2v4m7-4v4"/><circle cx="17" cy="17" r="5" fill="#333"/><path d="M17 15v2l1 1"/></svg>Adjust Date &amp; Time</button>
+          <hr>
+          <button type="button" value="location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2"/><path d="M12 11v6"/></svg>Adjust Location</button>
+        </div>
+      </div>
+    </header>
+    <footer>
+      <button class="round" aria-label="Previous artwork" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <div id="caption"></div>
+      <button class="round" aria-label="Next artwork" id="next"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </footer>
+  </div>
+</main>
+<svg width="0" height="0" style="position:absolute;width:0;height:0"><defs>
+  <g id="photos"><path d="M6 16H4L2 5l15-2 1 5"/><rect x="7" y="8" width="15" height="13" rx="2"/><path fill="white" d="m8 18 4-4 3 3 3-2 4 4v1H8z"/></g>
+  <g id="folder"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M5 4.5h14M7 2h10"/></g>
+  <g id="info"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 11h1v5m-1 0h3"/></g>
+</defs></svg>
+<dialog><form method="dialog"><label><span></span><input required maxlength="35"></label>
+  <button value="cancel" formnovalidate>Cancel</button> <button value="save">Save</button>
+</form></dialog>
+<script>
+  const $=s=>document.querySelector(s);
+  const art=$('#art'),ctx=art.getContext('2d'),dialog=$('dialog'),input=$('input');
+  const works=['Ultramarine','Orchid','Amber'].map((title,i)=>({title,hue:[211,280,29][i],place:'Studio',time:'8:54'}));
+  let current=0,timer,field;
+  const status=text=>$('#status').textContent=text;
+  const trigger=$('[aria-controls=more]'),pacing=$('#pacing');
+  let sample;
+  new MutationObserver(changes=>{
+    if (!changes.some(c=>c.oldValue!==null)) return;
+    cancelAnimationFrame(sample);
+    if (!trigger.hasAttribute('aria-expanded')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pacing.textContent='Reduced motion';
+      return;
+    }
+    const action=trigger.getAttribute('aria-expanded')==='true'?'Open':'Close';
+    let start,prev,count=0,longest=0;
+    function measure(now) {
+      if (document.hidden) return;
+      if (start===undefined) start=now;
+      else {
+        longest=Math.max(longest,now-prev);
+        count++;
+      }
+      prev=now;
+      if (now-start<495) sample=requestAnimationFrame(measure);
+      else pacing.textContent=`${action} · ${Math.round(1000*count/(now-start))} Hz callbacks · ${longest.toFixed(1)} ms max gap`;
+    }
+    sample=requestAnimationFrame(measure);
+  }).observe(trigger,{attributeFilter:['aria-expanded'],attributeOldValue:true});
+  function draw() {
+    const item=works[current];
+    ctx.clearRect(0,0,art.width,art.height);
+    for(let i=0;i<280;i++){
+      const u=i/280,s=Math.sin(u*Math.PI*2+current*.4);
+      ctx.beginPath();
+      ctx.moveTo(220+u*300,540-30*s);
+      ctx.bezierCurveTo(980-640*u,490,220-100*s,126,392+u*315,48+15*s);
+      ctx.bezierCurveTo(1120-300*u,10,920+180*s,440-220*u,710,488-u*110);
+      ctx.strokeStyle=`hsla(${item.hue+14*s},98%,${54+18*s+6*Math.sin(i*.55)}%,.86)`;
+      ctx.lineWidth=1.8;
+      ctx.stroke();
+    }
+    art.hidden=!!item.hidden;
+    art.dispatchEvent(new Event('glassrefresh'));
+    $('time').textContent=item.time.replace('T',' · ');
+    $('#caption').textContent=item.title;
+    const caption=document.createElement('span');
+    caption.textContent=`${item.place} · ${current+1} of ${works.length}`;
+    $('#caption').append(caption);
+    $('[value=hide] span').textContent=item.hidden?'Show':'Hide';
+    $('[value=play] span').textContent=timer?'Stop Slideshow':'Start Slideshow';
+  }
+  function step(n){current=(current+n+works.length)%works.length;draw()}
+  $('#prev').onclick=()=>step(-1);
+  $('#next').onclick=()=>step(1);
+  draw();
+  $('[data-glass=menu]').addEventListener('glasschange',async({detail:{value}})=>{
+    const item=works[current];
+    if(value==='duplicate'){
+      works.splice(++current,0,{...item,title:item.title+' copy'});draw();status('Artwork duplicated.');
+    } else if(value==='copy'){
+      try {
+        await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>art.toBlob(r))})]);
+        status('Artwork copied.');
+      }catch{status('Clipboard unavailable. Long-press the image to copy it.')}
+    } else if(value==='hide'){item.hidden=!item.hidden;draw();status(item.hidden?'Artwork hidden.':'Artwork visible.')}
+    else if(value==='play'){
+      if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>step(1),2200);
+      draw();status(timer?'Slideshow playing.':'Slideshow stopped.');
+    } else if(value==='details')status(`${item.title} · ${art.width} × ${art.height} · ${item.album||'No album'}`);
+    else if(value==='album'){item.album='Favorites';status('Added to Favorites.')}
+    else {
+      if(timer){clearInterval(timer);timer=null;draw()}
+      field={location:'place',date:'time',new:'album'}[value];
+      $('dialog span').textContent={location:'Adjust location',date:'Adjust date & time',new:'New album name'}[value];
+      input.type=field==='time'?'datetime-local':'text';
+      input.value=field==='album'?'':field==='time'&&!item.time.includes('T')?'':item[field];
+      dialog.returnValue='';dialog.showModal();
+    }
+  });
+  dialog.onclose=()=>{
+    if(dialog.returnValue!=='save')return;
+    works[current][field]=input.value;draw();status(field==='album'?'Added to '+input.value:'Artwork updated.');
+  };
+</script>
+</html>
